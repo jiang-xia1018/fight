@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚔️ 格斗游戏 - 文字格斗RPG</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="../src/com/bean/battle.css">
+</head>
+<body>
+    <div class="game-container">
+
+        <!-- ============ 登录/注册页面 ============ -->
+        <div id="login-screen" class="screen">
+            <div class="game-card">
+                <h1 class="game-title">⚔️ 文字格斗游戏 ⚔️</h1>
+                <p class="game-subtitle">回合制战斗 RPG — 创建你的角色，战胜所有敌人！</p>
+
+                <!-- 标签页 -->
+                <div class="tabs">
+                    <button id="tab-login" class="tab-btn active">登 录</button>
+                    <button id="tab-register" class="tab-btn">注 册</button>
+                </div>
+
+                <!-- 登录表单 -->
+                <form id="login-form">
+                    <div class="form-group">
+                        <label>👤 用户名</label>
+                        <input type="text" id="login-username" placeholder="请输入用户名" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label>🔒 密码</label>
+                        <input type="password" id="login-password" placeholder="请输入密码">
+                    </div>
+                    <div class="form-group">
+                        <label>🔐 验证码</label>
+                        <div class="captcha-group">
+                            <div class="captcha-display" id="captcha-display-login" title="点击刷新验证码"></div>
+                            <button type="button" class="refresh-btn" id="refresh-captcha-login" title="刷新验证码">🔄</button>
+                            <input type="text" id="login-captcha" placeholder="输入验证码" style="flex:1;" autocomplete="off">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">🚀 登 录</button>
+                </form>
+
+                <!-- 注册表单 -->
+                <form id="register-form" class="hidden">
+                    <div class="form-group">
+                        <label>👤 用户名</label>
+                        <input type="text" id="reg-username" placeholder="3-16位字母+数字组合" autocomplete="off">
+                        <div class="form-hint" id="reg-username-hint"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>🔒 密码</label>
+                        <input type="password" id="reg-password" placeholder="3-8位字母+数字组合">
+                        <div class="form-hint" id="reg-password-hint"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>🔒 确认密码</label>
+                        <input type="password" id="reg-password-confirm" placeholder="请再次输入密码">
+                    </div>
+                    <div class="form-group">
+                        <label>🔐 验证码</label>
+                        <div class="captcha-group">
+                            <div class="captcha-display" id="captcha-display-register" title="点击刷新验证码"></div>
+                            <button type="button" class="refresh-btn" id="refresh-captcha-register" title="刷新验证码">🔄</button>
+                            <input type="text" id="reg-captcha" placeholder="输入验证码" style="flex:1;" autocomplete="off">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">📝 注 册</button>
+                </form>
+
+                <div class="message" id="auth-message"></div>
+            </div>
+        </div>
+
+        <!-- ============ 角色创建页面 ============ -->
+        <div id="create-char-screen" class="screen hidden">
+            <div class="game-card">
+                <h1 class="game-title">🛡️ 角色创建 🛡️</h1>
+                <div class="create-char-header">
+                    <h2>勇者 <span id="char-username" style="color:#ffd43b;">---</span>，分配你的属性点吧！</h2>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">你有 <strong style="color:#ffd43b;">20</strong> 个属性点可以自由分配</p>
+                </div>
+
+                <!-- 角色预览 -->
+                <div class="char-preview">
+                    <canvas id="char-preview-canvas" width="120" height="120"></canvas>
+                </div>
+
+                <!-- 属性分配 -->
+                <div class="allocation-section">
+                    <div class="alloc-row">
+                        <span class="alloc-label">❤️ 生命值</span>
+                        <input type="range" id="slider-hp" class="alloc-slider" min="0" max="20" value="0">
+                        <input type="number" id="input-hp" class="alloc-input" min="0" max="20" value="0">
+                        <span class="alloc-effect">每点 +10 HP</span>
+                    </div>
+                    <div class="alloc-row">
+                        <span class="alloc-label">⚔️ 攻击力</span>
+                        <input type="range" id="slider-atk" class="alloc-slider" min="0" max="20" value="0">
+                        <input type="number" id="input-atk" class="alloc-input" min="0" max="20" value="0">
+                        <span class="alloc-effect">每点 +2 ATK</span>
+                    </div>
+                    <div class="alloc-row">
+                        <span class="alloc-label">🛡️ 防御力</span>
+                        <input type="range" id="slider-def" class="alloc-slider" min="0" max="20" value="0">
+                        <input type="number" id="input-def" class="alloc-input" min="0" max="20" value="0">
+                        <span class="alloc-effect">每点 +1 DEF</span>
+                    </div>
+                </div>
+
+                <div class="remaining-points">
+                    <span id="remaining-label">剩余点数：</span><span id="remaining-points">20</span>
+                </div>
+
+                <!-- 实时预览 -->
+                <div class="preview-stats">
+                    <div class="preview-stat">
+                        ❤️ 生命值
+                        <strong id="preview-hp">100</strong>
+                    </div>
+                    <div class="preview-stat">
+                        ⚔️ 攻击力
+                        <strong id="preview-atk">10</strong>
+                    </div>
+                    <div class="preview-stat">
+                        🛡️ 防御力
+                        <strong id="preview-def">0</strong>
+                    </div>
+                </div>
+
+                <div class="char-actions">
+                    <button id="btn-reset-char" class="btn btn-outline">🔄 重置</button>
+                    <button id="btn-confirm-char" class="btn btn-primary">⚡ 创建角色，开始战斗！</button>
+                </div>
+                <div class="message" id="char-message"></div>
+            </div>
+        </div>
+
+        <!-- ============ 战斗页面 ============ -->
+        <div id="battle-screen" class="screen hidden">
+            <div class="game-card battle-arena">
+                <!-- 战斗头部 -->
+                <div class="battle-header">
+                    <h2 id="battle-title">⚔️ 第 1 场战斗</h2>
+                    <div class="round-info">回合 <span id="round-number">1</span></div>
+                </div>
+
+                <!-- 战斗场地 -->
+                <div class="fight-stage">
+                    <!-- 玩家区域 -->
+                    <div class="character-area" id="player-area">
+                        <div class="character-sprite-container">
+                            <canvas id="player-canvas" width="140" height="140"></canvas>
+                        </div>
+                        <div class="character-name" id="player-name">玩家</div>
+                        <div class="character-stats" id="player-stats"></div>
+                        <div class="hp-bar-container">
+                            <div class="hp-bar">
+                                <div class="hp-fill" id="player-hp-bar" style="width: 100%;"></div>
+                                <span class="hp-text" id="player-hp-text">100/100</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VS 分隔 -->
+                    <div style="font-size: 2rem; font-weight: 900; color: var(--text-accent); opacity: 0.5;">VS</div>
+
+                    <!-- 敌人区域 -->
+                    <div class="character-area" id="enemy-area">
+                        <div class="character-sprite-container">
+                            <canvas id="enemy-canvas" width="140" height="140"></canvas>
+                        </div>
+                        <div class="character-name" id="enemy-name">敌人</div>
+                        <div class="character-stats" id="enemy-stats"></div>
+                        <div class="hp-bar-container">
+                            <div class="hp-bar">
+                                <div class="hp-fill" id="enemy-hp-bar" style="width: 100%;"></div>
+                                <span class="hp-text" id="enemy-hp-text">80/80</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 回合指示器 -->
+                <div class="turn-indicator" id="turn-indicator">===== 你的回合 =====</div>
+
+                <!-- 技能面板 -->
+                <div class="skill-panel" id="skill-panel">
+                    <button class="skill-btn" id="btn-skill1">
+                        <span class="skill-name">🗡️ 普通攻击</span>
+                        <span class="skill-desc">造成基础伤害</span>
+                        <span class="skill-cost">无消耗</span>
+                    </button>
+                    <button class="skill-btn" id="btn-skill2">
+                        <span class="skill-name">💥 强力一击</span>
+                        <span class="skill-desc">造成180%攻击力伤害</span>
+                        <span class="skill-cost">消耗10HP</span>
+                    </button>
+                    <button class="skill-btn" id="btn-skill3">
+                        <span class="skill-name">💚 生命汲取</span>
+                        <span class="skill-desc">恢复0-20点生命值</span>
+                        <span class="skill-cost">消耗10HP</span>
+                    </button>
+                </div>
+
+                <!-- 战斗日志 -->
+                <div class="battle-log-container">
+                    <div class="battle-log-title">📜 战斗日志</div>
+                    <div class="battle-log" id="battle-log"></div>
+                </div>
+            </div>
+
+            <!-- 胜利弹窗 -->
+            <div class="victory-overlay hidden" id="victory-overlay">
+                <div class="victory-card">
+                    <h3>🎉 胜利！</h3>
+                    <p class="subtitle">你击败了 <strong id="victory-enemy-name"></strong></p>
+                    <div class="victory-details">
+                        <div>💚 恢复了 <span class="highlight" id="victory-heal"></span> 点生命值</div>
+                        <div>🏆 当前胜场：<span class="highlight" id="victory-wins"></span></div>
+                        <div id="victory-boost" class="boost hidden">🌟 连胜三场！属性大幅提升！</div>
+                        <div style="color:var(--text-secondary); font-size:0.85rem;" id="victory-stats"></div>
+                    </div>
+                    <div class="victory-actions">
+                        <button class="btn btn-primary" id="btn-continue">⚔️ 继续战斗</button>
+                        <button class="btn btn-outline" id="btn-quit">🚪 退出</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ 游戏结束页面 ============ -->
+        <div id="gameover-screen" class="screen hidden">
+            <div class="game-card gameover-content">
+                <div class="gameover-icon">💀</div>
+                <h2>战斗结束</h2>
+                <p class="defeat-msg">勇者 <strong id="gameover-name" style="color:#ffd43b;"></strong> 倒下了...</p>
+                <div class="gameover-stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="gameover-wins">0</div>
+                        <div class="stat-label">🏆 总胜场</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="gameover-battles">1</div>
+                        <div class="stat-label">⚔️ 到达第几关</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="gameover-stats">-</div>
+                        <div class="stat-label">📊 最终属性</div>
+                    </div>
+                </div>
+                <button class="btn btn-primary" id="btn-restart">🔄 重新开始</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ============ JS 脚本 ============ -->
+    <script src="js/sprites.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/enemy.js"></script>
+    <script src="js/battle.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
